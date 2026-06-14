@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "🛒 专业级京东数据可视化仪表板",
   "scripts": {
-    "build": "echo '静态项目，无需构建'"
+    "build": "echo '静态项目，无需构建'",
+    "test:map": "node scripts/check-map-regression.js"
   },
   "keywords": ["dashboard", "data-visualization", "jd"],
   "author": "WildBlue58",

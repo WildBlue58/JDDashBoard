@@ -422,11 +422,6 @@ const app = createApp({
                 mapData.value = getLocalMapData();
                 
                 console.log('✅ 地图数据重新匹配完成，样本:', mapData.value.slice(0, 3));
-                
-                // 重新初始化地图图表
-                setTimeout(() => {
-                    initCharts();
-                }, 100);
             }
         };
 

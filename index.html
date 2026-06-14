@@ -4,37 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>京东电商数据可视化大屏</title>
-    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/style.css?v=20260615-uiux">
     <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
     <!-- 本地中国地图数据 -->
-    <script src="./js/china-map.js"></script>
+    <script src="./js/china-map.js?v=20260615-mapfix"></script>
 </head>
 <body>
+    <a class="skip-link" href="#dashboard">跳转到数据面板</a>
     <div id="app">
         <header class="header">
-            <h1>京东电商平台实时数据监控</h1>
-            <div class="header-info">
-                <div class="time">{{ currentTime }}</div>
-                <div class="data-status" :class="{ 'loading': dataStatus.isLoading }">
-                    <span class="status-text">
-                        数据更新: {{ formatTime(dataStatus.lastUpdate) }}
-                    </span>
+            <div class="header-shell">
+                <div class="brand-block">
+                    <div class="brand-mark" aria-hidden="true">JD</div>
+                    <div>
+                        <p class="eyebrow">Realtime Commerce Command</p>
+                        <h1>京东电商平台实时数据监控</h1>
+                    </div>
+                </div>
+
+                <div class="header-info" aria-label="数据状态">
+                    <div class="time-block">
+                        <span class="meta-label">当前时间</span>
+                        <time class="time">{{ currentTime }}</time>
+                    </div>
+                    <div class="data-status" :class="{ 'loading': dataStatus.isLoading }" aria-live="polite">
+                        <span class="meta-label">数据更新</span>
+                        <span class="status-text">{{ formatTime(dataStatus.lastUpdate) }}</span>
+                    </div>
                     <button 
                         class="refresh-btn" 
                         @click="refreshData"
                         :disabled="dataStatus.isLoading"
+                        aria-label="刷新实时数据"
                     >
-                        {{ dataStatus.isLoading ? '更新中...' : '刷新数据' }}
+                        <span class="refresh-symbol" aria-hidden="true"></span>
+                        {{ dataStatus.isLoading ? '更新中' : '刷新数据' }}
                     </button>
+                </div>
+            </div>
+
+            <div class="signal-strip" aria-label="监控摘要">
+                <div class="signal-item">
+                    <span class="signal-label">数据源</span>
+                    <strong>JD Capture</strong>
+                </div>
+                <div class="signal-item">
+                    <span class="signal-label">更新频率</span>
+                    <strong>10 min</strong>
+                </div>
+                <div class="signal-item">
+                    <span class="signal-label">地图粒度</span>
+                    <strong>Province</strong>
                 </div>
             </div>
         </header>
         
-        <main class="dashboard">
+        <main id="dashboard" class="dashboard">
             <div class="card sales-card">
-                <h2>实时销售额</h2>
-                <div class="flip-number">{{ formatNumber(totalSales) }}</div>
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">GMV</span>
+                        <h2>实时销售额</h2>
+                    </div>
+                    <span class="metric-badge">Live</span>
+                </div>
+                <div class="flip-number" aria-label="实时销售额">{{ formatNumber(totalSales) }}</div>
                 <div class="card-subtitle">
                     <span class="indicator online" v-if="totalSales > 0"></span>
                     {{ totalSales > 0 ? '数据实时' : '等待数据' }}
@@ -42,7 +77,13 @@
             </div>
             
             <div class="card category-card">
-                <h2>品类销售占比</h2>
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">Category</span>
+                        <h2>品类销售占比</h2>
+                    </div>
+                    <span class="metric-badge">Share</span>
+                </div>
                 <div id="categoryChart" class="chart"></div>
                 <div class="card-subtitle">
                     <span class="indicator" :class="dataStatus.hasData?.categories ? 'online' : 'offline'"></span>
@@ -51,7 +92,13 @@
             </div>
             
             <div class="card trend-card">
-                <h2>24小时销售趋势</h2>
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">Trend</span>
+                        <h2>24小时销售趋势</h2>
+                    </div>
+                    <span class="metric-badge">24H</span>
+                </div>
                 <div id="trendChart" class="chart"></div>
                 <div class="card-subtitle">
                     <span class="indicator online"></span>
@@ -60,7 +107,13 @@
             </div>
             
             <div class="card top10-card">
-                <h2>热销商品TOP10</h2>
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">Ranking</span>
+                        <h2>热销商品TOP10</h2>
+                    </div>
+                    <span class="metric-badge">Top 10</span>
+                </div>
                 <div id="top10Chart" class="chart"></div>
                 <div class="card-subtitle">
                     <span class="indicator" :class="dataStatus.hasData?.products ? 'online' : 'offline'"></span>
@@ -69,7 +122,13 @@
             </div>
             
             <div class="card map-card">
-                <h2>用户地域分布</h2>
+                <div class="card-heading">
+                    <div>
+                        <span class="section-kicker">Geo</span>
+                        <h2>用户地域分布</h2>
+                    </div>
+                    <span class="metric-badge">China</span>
+                </div>
                 <div id="mapChart" class="chart"></div>
                 <div class="card-subtitle">
                     <span class="indicator online"></span>
@@ -84,6 +143,6 @@
             </div>
         </footer>
     </div>
-    <script src="./js/main.js"></script>
+    <script src="./js/main.js?v=20260615-mapfix"></script>
 </body>
 </html> 
