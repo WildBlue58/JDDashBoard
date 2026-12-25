@@ -68,7 +68,7 @@ body {
 
 .refresh-btn {
     padding: 8px 16px;
-    background: #19786f;
+    background: #176a62;
     border: none;
     border-radius: 20px;
     color: #f8fbfc;
@@ -78,11 +78,12 @@ body {
 }
 
 .refresh-btn:hover:not(:disabled) {
-    background: #1c9287;
+    background: #125a53;
 }
 
 .refresh-btn:disabled {
-    opacity: 0.6;
+    background: #233b3a;
+    color: #b8c9c8;
     cursor: not-allowed;
 }
 
@@ -254,4 +255,4 @@ body {
 @keyframes shimmer {
     0% { left: -100%; }
     100% { left: 100%; }
-} 
+}
