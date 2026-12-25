@@ -1126,13 +1126,14 @@ svg {
 
 .methodology-strip {
   margin-top: 16px;
+  padding: 0 20px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface-inset);
 }
 
 .methodology-disclosure {
-  padding: 0 20px;
+  padding: 0;
 }
 
 .methodology-disclosure > summary {
@@ -1349,7 +1350,7 @@ svg {
     gap: 4px;
   }
 
-  .methodology-disclosure {
+  .methodology-strip {
     padding: 0 16px;
   }
 

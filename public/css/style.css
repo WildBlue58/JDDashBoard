@@ -6,8 +6,8 @@
 
 body {
     font-family: 'Microsoft YaHei', Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    background: #0d131a;
+    color: #f8fbfc;
     overflow-x: hidden;
     min-height: 100vh;
 }
@@ -21,20 +21,16 @@ body {
 .header {
     text-align: center;
     margin-bottom: 30px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    background: #141d27;
     border-radius: 20px;
     padding: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid #33414f;
 }
 
 .header h1 {
     font-size: 2.5rem;
     margin-bottom: 10px;
-    background: linear-gradient(45deg, #FFE66D, #4ECDC4);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: #f4f7fa;
 }
 
 .status-bar {
@@ -54,37 +50,35 @@ body {
 
 .status-label {
     font-size: 0.9rem;
-    color: #ccc;
+    color: #d7e1ea;
 }
 
 .status-value {
     font-weight: bold;
-    color: #4ECDC4;
+    color: #7de3d3;
 }
 
 .status-value.connecting {
-    color: #FFE66D;
+    color: #f7d774;
 }
 
 .status-value.error {
-    color: #FF6B6B;
+    color: #ff9e96;
 }
 
 .refresh-btn {
     padding: 8px 16px;
-    background: linear-gradient(45deg, #4ECDC4, #44A08D);
+    background: #19786f;
     border: none;
     border-radius: 20px;
-    color: white;
+    color: #f8fbfc;
     cursor: pointer;
     font-size: 0.9em;
-    transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+    transition: background-color 0.16s ease;
 }
 
 .refresh-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+    background: #1c9287;
 }
 
 .refresh-btn:disabled {
@@ -100,11 +94,10 @@ body {
 }
 
 .stat-card {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    background: #17212b;
     border-radius: 15px;
     padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid #33414f;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     display: flex;
     align-items: center;
@@ -112,8 +105,7 @@ body {
 }
 
 .stat-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border-color: #526577;
 }
 
 .stat-icon {
@@ -122,7 +114,7 @@ body {
 }
 
 .stat-content h3 {
-    color: #4ECDC4;
+    color: #7de3d3;
     margin-bottom: 10px;
     font-size: 1.1rem;
 }
@@ -130,13 +122,13 @@ body {
 .stat-value {
     font-size: 2rem;
     font-weight: bold;
-    color: #FFE66D;
+    color: #f7d774;
     margin-bottom: 5px;
 }
 
 .stat-change {
     font-size: 0.9rem;
-    color: #ccc;
+    color: #d7e1ea;
 }
 
 .charts-grid {
@@ -147,15 +139,14 @@ body {
 }
 
 .chart-container, .map-container {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    background: #17212b;
     border-radius: 15px;
     padding: 25px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid #33414f;
 }
 
 .chart-container h3, .map-container h3 {
-    color: #4ECDC4;
+    color: #7de3d3;
     margin-bottom: 20px;
     text-align: center;
     font-size: 1.3rem;
@@ -174,15 +165,14 @@ body {
 .footer {
     text-align: center;
     padding: 20px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    background: #17212b;
     border-radius: 15px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid #33414f;
     margin-top: 30px;
 }
 
 .footer p {
-    color: #4ECDC4;
+    color: #c7d8e5;
     font-size: 1rem;
     margin: 5px 0;
 }
