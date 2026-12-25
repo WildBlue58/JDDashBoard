@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import JDDataService from '../server/jdDataService';
+import JDDataService from '../server/jdDataService.js';
 
 const INTERNAL_PATH_PARAM = '__jd_path';
 

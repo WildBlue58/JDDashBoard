@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import cron from 'node-cron';
-import JDDataService from './jdDataService';
+import JDDataService from './jdDataService.js';
 
 interface RandomCategories { name: string; percentage: number }
 interface RandomTrendPoint { hour: number; sales: number }
