@@ -55,7 +55,7 @@ const app = createApp({
             '西藏': ['西藏', '西藏自治区']
         };
         
-        let actualProvinceNames = [];
+        let actualProvinceNames: string[] = [];
         
         // 加载中国地图数据
         const loadChinaMap = async () => {

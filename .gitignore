@@ -97,3 +97,8 @@ test/
 # Temporary files
 tmp/
 temp/ 
+# TypeScript build output
+/dist/
+/build-tools/
+/server/dist/
+/public/js/main.js

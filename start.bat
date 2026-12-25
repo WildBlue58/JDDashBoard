@@ -21,8 +21,8 @@ cd /d "%~dp0server"
 echo 📍 当前目录: %CD%
 
 :: 检查文件是否存在
-if not exist "server.js" (
-    echo ❌ 错误：server.js 文件不存在
+if not exist "dist\server.js" (
+    echo ❌ 错误：dist\server.js 文件不存在
     pause
     exit /b 1
 )
@@ -66,7 +66,7 @@ echo ============================================
 echo.
 
 :: 启动服务器
-node server.js
+node dist\server.js
 
 if errorlevel 1 (
     echo.

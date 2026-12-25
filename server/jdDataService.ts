@@ -1,7 +1,35 @@
-const axios = require('axios');
-const cheerio = require('cheerio');
+interface CategoryDatum {
+    name: string;
+    percentage: number;
+}
+
+interface ProductDatum {
+    name: string;
+    sales: number;
+}
+
+interface RegionDatum {
+    name: string;
+    value: number;
+}
+
+interface TrendDatum {
+    hour: number;
+    sales: number;
+}
+
+interface CachedData {
+    categories: CategoryDatum[];
+    products: ProductDatum[];
+    sales: number;
+    updateTime: Date | null;
+    regions?: RegionDatum[];
+    trend?: TrendDatum[];
+}
 
 class JDDataService {
+    private cachedData: CachedData;
+
     constructor() {
         this.cachedData = {
             categories: [],
@@ -13,7 +41,7 @@ class JDDataService {
     }
 
     // 初始化基础数据
-    initializeData() {
+    initializeData(): void {
         this.cachedData = {
             categories: this.getJDCategoryData(),
             products: this.getJDProductData(),
@@ -25,7 +53,7 @@ class JDDataService {
     }
 
     // 获取京东品类数据（基于真实分类）
-    getJDCategoryData() {
+    getJDCategoryData(): CategoryDatum[] {
         const categories = [
             { name: '手机数码', percentage: 28 },
             { name: '家用电器', percentage: 22 },
@@ -42,7 +70,7 @@ class JDDataService {
     }
 
     // 获取京东热销商品数据（基于真实商品）
-    getJDProductData() {
+    getJDProductData(): ProductDatum[] {
         const products = [
             { name: 'iPhone 15 Pro Max', baseCategory: '手机数码' },
             { name: '华为Mate60 Pro', baseCategory: '手机数码' },
@@ -63,8 +91,8 @@ class JDDataService {
     }
 
     // 根据商品类别生成合理的销量
-    generateProductSales(category) {
-        const baseSales = {
+    generateProductSales(category: string): number {
+        const baseSales: Record<string, { min: number; max: number }> = {
             '手机数码': { min: 5000, max: 12000 },
             '家用电器': { min: 3000, max: 8000 },
             '服装服饰': { min: 2000, max: 6000 },
@@ -77,7 +105,7 @@ class JDDataService {
     }
 
     // 生成真实的销售额（基于时间和市场规律）
-    generateRealisticSales() {
+    generateRealisticSales(): number {
         const now = new Date();
         const hour = now.getHours();
         const dayOfWeek = now.getDay(); // 0=周日, 6=周六
@@ -103,7 +131,7 @@ class JDDataService {
     }
 
     // 获取地域分布数据（基于京东真实配送数据）
-    getJDRegionData() {
+    getJDRegionData(): RegionDatum[] {
         // 使用省份数据，因为ECharts中国地图显示的是省份
         const provinces = [
             { name: '北京', baseCount: 15000, growth: 1.25 },
@@ -149,12 +177,10 @@ class JDDataService {
     }
 
     // 生成24小时趋势数据（基于真实购物规律）
-    generateTrendData() {
-        const currentHour = new Date().getHours();
-        const trend = [];
-        
-        // 真实的购物时间分布
-        const hourlyMultipliers = {
+    generateTrendData(): TrendDatum[] {
+        const trend: TrendDatum[] = [];
+
+        const hourlyMultipliers: Record<number, number> = {
             0: 0.2, 1: 0.15, 2: 0.1, 3: 0.08, 4: 0.05, 5: 0.08,
             6: 0.15, 7: 0.3, 8: 0.6, 9: 1.2, 10: 1.4, 11: 1.3,
             12: 1.1, 13: 0.9, 14: 1.1, 15: 1.2, 16: 1.0, 17: 0.9,
@@ -176,7 +202,7 @@ class JDDataService {
     }
 
     // 尝试从京东API获取真实数据（如果可用）
-    async tryFetchRealData() {
+    async tryFetchRealData(): Promise<boolean> {
         try {
             // 这里可以添加对京东开放API的调用
             // 由于京东的反爬虫机制，我们使用智能模拟数据
@@ -189,7 +215,7 @@ class JDDataService {
     }
 
     // 更新所有数据
-    async updateAllData() {
+    async updateAllData(): Promise<void> {
         try {
             console.log('开始更新京东数据...');
             
@@ -216,19 +242,23 @@ class JDDataService {
     }
 
     // 获取缓存数据
-    getCachedData() {
+    getCachedData(): CachedData {
         return this.cachedData;
     }
 
     // 获取默认品类数据
-    getDefaultCategoryData() {
+    getDefaultCategoryData(): CategoryDatum[] {
         return this.getJDCategoryData();
     }
 
     // 获取默认商品数据  
-    getDefaultProductData() {
+    getDefaultProductData(): ProductDatum[] {
         return this.getJDProductData();
+    }
+
+    async close(): Promise<void> {
+        return Promise.resolve();
     }
 }
 
-module.exports = JDDataService; 
+export = JDDataService; 

@@ -1,7 +1,19 @@
-const express = require('express');
-const cors = require('cors');
-const cron = require('node-cron');
-const JDDataService = require('./jdDataService');
+import express, { Request, Response } from 'express';
+import cors from 'cors';
+import cron from 'node-cron';
+import JDDataService = require('./jdDataService');
+
+interface RandomCategories { name: string; percentage: number }
+interface RandomTrendPoint { hour: number; sales: number }
+interface RandomProduct { name: string; sales: number }
+interface RandomDistribution { city: string; count: number }
+interface RandomDashboardData {
+    total: number;
+    categories: RandomCategories[];
+    trend: RandomTrendPoint[];
+    top10: RandomProduct[];
+    distribution: RandomDistribution[];
+}
 
 const app = express();
 const port = 3000;
@@ -13,7 +25,7 @@ app.use(express.json());
 const jdService = new JDDataService();
 
 // 生成随机数据（备用方案）
-function generateRandomData() {
+function generateRandomData(): RandomDashboardData {
     return {
         total: Math.floor(Math.random() * 1000000) + 500000,
         categories: [
@@ -42,14 +54,14 @@ function generateRandomData() {
 }
 
 // 初始化数据
-async function initializeData() {
+async function initializeData(): Promise<void> {
     console.log('正在初始化京东数据服务...');
     await jdService.updateAllData();
     console.log('数据初始化完成');
 }
 
 // API路由 - 实时销售额
-app.get('/api/sales/total', (req, res) => {
+app.get('/api/sales/total', (_req: Request, res: Response) => {
     try {
         const cachedData = jdService.getCachedData();
         const total = cachedData.sales || Math.floor(Math.random() * 2000000) + 3000000;
@@ -62,7 +74,7 @@ app.get('/api/sales/total', (req, res) => {
 });
 
 // API路由 - 品类销售占比
-app.get('/api/sales/categories', (req, res) => {
+app.get('/api/sales/categories', (_req: Request, res: Response) => {
     try {
         const cachedData = jdService.getCachedData();
         const categories = cachedData.categories && cachedData.categories.length > 0 
@@ -77,7 +89,7 @@ app.get('/api/sales/categories', (req, res) => {
 });
 
 // API路由 - 24小时销售趋势
-app.get('/api/sales/trend', (req, res) => {
+app.get('/api/sales/trend', (_req: Request, res: Response) => {
     try {
         const cachedData = jdService.getCachedData();
         const trend = cachedData.trend || jdService.generateTrendData();
@@ -90,7 +102,7 @@ app.get('/api/sales/trend', (req, res) => {
 });
 
 // API路由 - 热销商品TOP10
-app.get('/api/products/top10', (req, res) => {
+app.get('/api/products/top10', (_req: Request, res: Response) => {
     try {
         const cachedData = jdService.getCachedData();
         const products = cachedData.products && cachedData.products.length > 0 
@@ -105,7 +117,7 @@ app.get('/api/products/top10', (req, res) => {
 });
 
 // API路由 - 用户地域分布
-app.get('/api/users/distribution', (req, res) => {
+app.get('/api/users/distribution', (_req: Request, res: Response) => {
     try {
         const cachedData = jdService.getCachedData();
         console.log('获取地域分布数据，缓存数据keys:', Object.keys(cachedData));
@@ -134,7 +146,7 @@ app.get('/api/users/distribution', (req, res) => {
 });
 
 // 数据状态接口
-app.get('/api/status', (req, res) => {
+app.get('/api/status', (_req: Request, res: Response) => {
     const cachedData = jdService.getCachedData();
     res.json({
         lastUpdate: cachedData.updateTime,
@@ -147,7 +159,7 @@ app.get('/api/status', (req, res) => {
 });
 
 // 手动刷新数据接口
-app.post('/api/refresh', async (req, res) => {
+app.post('/api/refresh', async (_req: Request, res: Response) => {
     try {
         console.log('手动刷新数据请求...');
         await jdService.updateAllData();
@@ -160,7 +172,7 @@ app.post('/api/refresh', async (req, res) => {
         console.error('手动刷新失败:', error);
         res.status(500).json({ 
             success: false, 
-            message: '数据刷新失败: ' + error.message 
+            message: '数据刷新失败: ' + (error instanceof Error ? error.message : String(error)) 
         });
     }
 });

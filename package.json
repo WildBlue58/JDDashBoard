@@ -3,10 +3,26 @@
   "version": "1.0.0",
   "description": "🛒 专业级京东数据可视化仪表板",
   "scripts": {
-    "build": "echo '静态项目，无需构建'",
-    "test:map": "node scripts/check-map-regression.js"
+    "type-check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.public.json --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "build:tools": "tsc -p tsconfig.tools.json",
+    "build:client": "tsc -p tsconfig.json",
+    "build:server": "tsc -p tsconfig.server.json",
+    "build:public": "tsc -p tsconfig.public.json",
+    "audit:language": "node build-tools/audit-language.js",
+    "build": "npm run type-check && npm run build:tools && node build-tools/copy-static.js && npm run build:client && npm run build:server && npm run build:public && node build-tools/validate-static.js && node build-tools/audit-language.js"
   },
-  "keywords": ["dashboard", "data-visualization", "jd"],
+  "keywords": [
+    "dashboard",
+    "data-visualization",
+    "jd"
+  ],
   "author": "WildBlue58",
-  "license": "MIT"
-} 
+  "license": "MIT",
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/node": "^26.6.12",
+    "@types/node-cron": "^3.0.11",
+    "typescript": "^7.1.2"
+  }
+}
