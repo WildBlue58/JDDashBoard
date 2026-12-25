@@ -1,4 +1,4 @@
-# DESIGN.md · 京东电商数据驾驶舱
+# DESIGN.md · JDDashBoard 京东电商数据驾驶舱
 
 > 状态：2026-12-25 改版基线，适用于页面模板 index.html、样式 css/style.css、行为源码 src/js/main.ts 与构建产物 dist/。
 > 方向：高级电商数据驾驶舱，炭黑底、高对比排版、克制的橙红与青绿数据语义色。只改当前 UI，不引入新前端框架。

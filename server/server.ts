@@ -211,7 +211,7 @@ app.listen(port, async () => {
     await initializeData();
     
     console.log('========================================');
-    console.log('京东数据大屏服务已启动！');
+    console.log('JDDashBoard 数据大屏服务已启动！');
     console.log('数据更新频率：每10分钟');
     console.log('趋势数据更新：每小时');
     console.log('手动刷新接口：POST /api/refresh');

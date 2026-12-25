@@ -1,7 +1,7 @@
 {
-  "name": "dashboard-server",
+  "name": "jddashboard-server",
   "version": "1.0.0",
-  "description": "电商数据可视化大屏后端服务",
+  "description": "JDDashBoard 电商数据驾驶舱后端服务",
   "main": "dist/server.js",
   "scripts": {
     "build": "tsc -p ../tsconfig.server.json",

@@ -1,7 +1,7 @@
 {
-  "name": "jd-dashboard",
+  "name": "jddashboard",
   "version": "1.0.0",
-  "description": "🛒 专业级京东数据可视化仪表板",
+  "description": "JDDashBoard 电商数据驾驶舱与可验证数据服务",
   "scripts": {
     "type-check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.public.json --noEmit && tsc -p tsconfig.tools.json --noEmit",
     "build:tools": "tsc -p tsconfig.tools.json",

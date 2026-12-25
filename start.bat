@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 > nul
 echo.
-echo 🚀 启动京东数据大屏服务器...
+echo 启动 JDDashBoard 数据大屏服务器...
 echo ============================================
 
 :: 检查Node.js是否安装
