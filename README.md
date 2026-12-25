@@ -4,9 +4,10 @@
 
 **炭黑电商数据驾驶舱 · 把成交额、趋势、品类、商品排行与地域样本放进一页可核对的界面**
 
-基于 Vue 3、TypeScript、ECharts 5 与 Express 的可运行演示。交易数据由本地服务生成，不连接京东生产系统。
+基于 Vue 3、TypeScript、ECharts 5 与 Express / Vercel Functions 的可运行演示。交易数据由演示服务生成，不连接京东生产系统。
 
 <p>
+  <a href="https://jd-dashboard-ten.vercel.app/"><img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%93%E9%AA%8C-Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="在线体验" /></a>
   <img src="https://img.shields.io/badge/TypeScript-7.1-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 7.1" />
   <img src="https://img.shields.io/badge/Vue-3.3-42B883?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3.3" />
   <img src="https://img.shields.io/badge/ECharts-5.4-AA344D?style=flat-square" alt="ECharts 5.4" />
@@ -15,11 +16,12 @@
 </p>
 
 <p>
+  <a href="https://jd-dashboard-ten.vercel.app/"><strong>在线体验</strong></a> ·
   <a href="#为什么做-jddashboard"><strong>为什么做</strong></a> ·
   <a href="#产品实景"><strong>产品实景</strong></a> ·
   <a href="#核心能力"><strong>核心能力</strong></a> ·
   <a href="#技术架构"><strong>技术架构</strong></a> ·
-  <a href="#30-秒本地演示"><strong>30 秒演示</strong></a> ·
+  <a href="#30-秒在线演示"><strong>30 秒演示</strong></a> ·
   <a href="#快速开始"><strong>快速开始</strong></a> ·
   <a href="#调研与设计决策"><strong>调研</strong></a>
 </p>
@@ -107,22 +109,22 @@
 
 ## 技术架构
 
-摘要与图表共享同一条数据链路。浏览器通过 REST API 获取本地服务生成的样本，服务端用定时任务保持缓存更新。
+摘要与图表共享同一条数据链路。本地由 Express 提供 API，Vercel 线上由单一 Node.js Function 承接同源 `/api/*` 请求，两侧共用 `JDDataService` 的样本生成逻辑。
 
 ```mermaid
 flowchart LR
-    A["浏览器 UI<br/>Vue 3 + ECharts 5"] -->|"每 30 秒拉取 /api/*"| B["Express API<br/>Node.js + TypeScript"]
+    A["浏览器 UI<br/>Vue 3 + ECharts 5"] -->|"每 30 秒拉取 /api/*"| B["同源 API<br/>Express / Vercel Function"]
     B --> C["JDDataService<br/>时段规律样本生成器"]
     A --> D["china-map.ts<br/>省级 GeoJSON 数据"]
-    B --> E["定时刷新<br/>node-cron"]
+    B --> E["刷新与缓存<br/>手动刷新 + 定时任务"]
 ```
 
 ### 全栈 TypeScript
 
-- 浏览器应用、地图数据、Express API、数据服务和构建工具全部使用 TypeScript。
-- 四套严格类型检查覆盖客户端、服务端、旧版原型和构建脚本。
+- 浏览器应用、地图数据、Express API、Vercel Function、数据服务和构建工具全部使用 TypeScript。
+- 五套严格类型检查覆盖客户端、服务端、Vercel Function、旧版原型和构建脚本。
 - 输出目录为 `dist/` 与 `server/dist/`，生成物和依赖不提交到版本库。
-- 语言审计当前结果为 10 个 TypeScript 源文件、0 个残留 JavaScript/JSX 应用源码。
+- 语言审计当前结果为 11 个 TypeScript 源文件、0 个残留 JavaScript/JSX 应用源码。
 
 | 层 | 主要文件 | 职责 |
 | :--- | :--- | :--- |
@@ -131,14 +133,15 @@ flowchart LR
 | 浏览器逻辑 | `src/js/main.ts` | Vue 状态、API 适配、ECharts 实例、图例与刷新状态 |
 | 地图数据 | `src/js/china-map.ts` | 省级边界数据与全局注册 |
 | API 服务 | `server/server.ts` | REST 路由、手动刷新与定时任务 |
+| Vercel Function | `api/index.ts` | 同源 API 重写、数据路由与暖实例缓存 |
 | 数据服务 | `server/jdDataService.ts` | 基于消费时段规律的演示样本生成 |
 | 构建与审计 | `scripts/*.ts` | 静态资源复制、产物校验与语言审计 |
 
 ---
 
-## 30 秒本地演示
+## 30 秒在线演示
 
-启动页面后可按下面顺序核对真实交互
+直接打开 [jd-dashboard-ten.vercel.app](https://jd-dashboard-ten.vercel.app/)，按下面顺序核对线上真实交互
 
 1. 打开首页，核对顶部“实时销售额”与右侧峰值、榜首销量、覆盖地区三项摘要。
 2. 在“品类销售占比”中点击任一图例，观察环形图、中心读数与可展开表格是否同步变化。
@@ -150,6 +153,8 @@ flowchart LR
 ---
 
 ## 快速开始
+
+在线地址为 [https://jd-dashboard-ten.vercel.app/](https://jd-dashboard-ten.vercel.app/)。需要本地查看或二次开发时，可按下面步骤启动。
 
 ### 环境要求
 
@@ -191,14 +196,17 @@ python -m http.server 5180 --bind 127.0.0.1 --directory dist
 
 打开 `http://127.0.0.1:5180/`。页面会从 `http://localhost:3000/api` 读取演示数据。
 
-> 当前仓库不提供可直接访问的公用在线实例，因为静态页面本身无法生成 API 数据。要部署到公网，需要同时部署 `server/` 并修改前端的 API 地址。
+### 在线部署
+
+`vercel.json` 在 Vercel 构建阶段执行 `npm run build` 并输出 `dist/`。`/api/:route*` 会重写到单一 Node.js Function `api/index.ts`，由它恢复原始 API 路径并调用同一个 `JDDataService`。前端因此直接请求同源 `/api`，不需要额外配置跨域地址。
 
 ---
 
 ## 构建验证
 
 ```bash
-npm run type-check       # 客户端、服务端、public 原型与构建工具
+npm run type-check       # 客户端、服务端、Vercel Function、public 原型与构建工具
+npm run type-check:api   # Vercel Function 独立类型检查
 npm run build            # 类型检查 + 编译 + 复制静态资源 + 产物校验 + 语言审计
 npm run audit:language   # 检查残留 JavaScript/JSX 应用源码
 ```
@@ -259,8 +267,11 @@ JDDashBoard/
 ├── server/
 │   ├── server.ts                  # Express 入口
 │   ├── jdDataService.ts           # 数据服务
-│   ├── package.json               # API 依赖
+│   ├── package.json               # API 依赖与 ESM 声明
 │   └── dist/                      # 服务端构建产物，忽略提交
+├── api/
+│   ├── index.ts                   # Vercel Node.js Function 与同源 API 路由
+│   └── package.json               # Function 的 ESM 模块边界
 ├── public/                        # 旧版原型，已迁移 TypeScript
 ├── scripts/
 │   ├── copy-static.ts             # 准备 dist 静态壳
@@ -269,20 +280,20 @@ JDDashBoard/
 ├── docs/
 │   ├── screenshots/               # README 实机演示与桌面/手机全页截图
 │   └── debug/                     # 历史调试记录
-├── tsconfig*.json                 # 四套严格类型检查配置
+├── tsconfig*.json                 # 五套严格类型检查配置
 ├── DESIGN.md                      # UI/UX 设计契约
-└── vercel.json                    # 静态产物部署配置
+└── vercel.json                    # 生产构建、dist 输出与 API rewrite
 ```
 
 ---
 
 ## 已知边界
 
-- 数据是本地服务生成的演示样本，每次手动刷新会重新生成，不能用于经营决策。
-- 当前部署未接入真实京东 API，生产环境需要把 `/api` 指向实际后端。
+- 数据由本地 Express 或 Vercel Function 生成的演示样本构成，每次手动刷新会重新生成，不能用于经营决策。
+- Vercel Function 使用实例内存缓存，冷启动后会重新生成一套样本。当前部署未接入真实京东 API。
 - 旧版 `public/` 原型仅用于保留历史入口，可独立编译，不参与主应用运行。
 - 地图边界为本地 GeoJSON 数据，本地文件不可用时页面才会尝试远程回退。
-- 仓库不提供公开在线实例。GitHub 仓库首页展示的是本地实机录制与截图，复现完整交互需要按“快速开始”启动服务端和静态预览。
+- 公开在线实例已部署在 Vercel，数据与交互定位仍为演示用途。
 
 ---
 
