@@ -1,148 +1,375 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>京东电商数据可视化大屏</title>
-    <link rel="stylesheet" href="./css/style.css?v=20260615-uiux">
-    <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
-    <!-- 本地中国地图数据 -->
-    <script src="./js/china-map.js?v=20260615-mapfix"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0e12">
+  <meta name="description" content="京东电商数据驾驶舱演示：聚合销售趋势、品类占比、热销商品与用户地域分布。">
+  <title>京东电商数据驾驶舱 · 演示数据</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff7152'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-weight='700' font-size='27' fill='%231b0d09'%3EJD%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./css/style.css?v=20261225">
+  <script src="https://cdn.jsdelivr.net/npm/vue@3.3.4/dist/vue.global.prod.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <script type="module" src="./js/china-map.js?v=20261225"></script>
 </head>
 <body>
-    <a class="skip-link" href="#dashboard">跳转到数据面板</a>
-    <div id="app">
-        <header class="header">
-            <div class="header-shell">
-                <div class="brand-block">
-                    <div class="brand-mark" aria-hidden="true">JD</div>
-                    <div>
-                        <p class="eyebrow">Realtime Commerce Command</p>
-                        <h1>京东电商平台实时数据监控</h1>
-                    </div>
-                </div>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div id="app" v-cloak>
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">JD</span>
+          <div class="brand-copy">
+            <h1 class="brand-title">京东电商数据驾驶舱</h1>
+            <span class="brand-subtitle">销售、品类与地域监控 · 演示环境</span>
+          </div>
+        </div>
+        <div class="header-controls">
+          <div class="header-meta" role="group" aria-label="数据时间信息">
+            <div class="meta-block">
+              <span class="meta-label">当前时间</span>
+              <time class="meta-value" :datetime="currentIso">{{ currentTime }}</time>
+            </div>
+            <div class="meta-block">
+              <span class="meta-label">最近同步</span>
+              <time class="meta-value" :datetime="lastUpdateIso">{{ lastUpdateText }}</time>
+            </div>
+          </div>
+          <button class="refresh-button" type="button" @click="refreshDashboard" :disabled="refreshing || loading" :aria-busy="refreshing || loading ? 'true' : 'false'">
+            <svg class="refresh-icon" :class="{ 'is-spinning': refreshing || loading }" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M16.2 7.3A6.8 6.8 0 1 0 16.7 12"></path>
+              <path d="M16.3 3.5v3.9h-3.9"></path>
+            </svg>
+            <span>{{ refreshing || loading ? '同步中' : '刷新数据' }}</span>
+          </button>
+        </div>
+      </div>
+    </header>
 
-                <div class="header-info" aria-label="数据状态">
-                    <div class="time-block">
-                        <span class="meta-label">当前时间</span>
-                        <time class="time">{{ currentTime }}</time>
-                    </div>
-                    <div class="data-status" :class="{ 'loading': dataStatus.isLoading }" aria-live="polite">
-                        <span class="meta-label">数据更新</span>
-                        <span class="status-text">{{ formatTime(dataStatus.lastUpdate) }}</span>
-                    </div>
-                    <button 
-                        class="refresh-btn" 
-                        @click="refreshData"
-                        :disabled="dataStatus.isLoading"
-                        aria-label="刷新实时数据"
-                    >
-                        <span class="refresh-symbol" aria-hidden="true"></span>
-                        {{ dataStatus.isLoading ? '更新中' : '刷新数据' }}
-                    </button>
-                </div>
-            </div>
+    <main id="main-content" class="page-shell" tabindex="-1" :aria-busy="loading ? 'true' : 'false'">
+      <div v-if="errorMessage" class="service-alert" role="alert">
+        <svg class="service-alert-icon" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M10 2.8 18 16.7H2L10 2.8Z"></path>
+          <path d="M10 7.3v4.4"></path>
+          <path d="M10 14.2h.01"></path>
+        </svg>
+        <div class="service-alert-copy">
+          <strong>数据服务连接异常</strong>
+          <span>{{ errorMessage }}</span>
+        </div>
+        <button class="retry-button" type="button" @click="refreshDashboard" :disabled="refreshing || loading">
+          {{ refreshing || loading ? '连接中' : '重新连接' }}
+        </button>
+      </div>
 
-            <div class="signal-strip" aria-label="监控摘要">
-                <div class="signal-item">
-                    <span class="signal-label">数据源</span>
-                    <strong>JD Capture</strong>
-                </div>
-                <div class="signal-item">
-                    <span class="signal-label">更新频率</span>
-                    <strong>10 min</strong>
-                </div>
-                <div class="signal-item">
-                    <span class="signal-label">地图粒度</span>
-                    <strong>Province</strong>
-                </div>
+      <section class="overview-panel" aria-labelledby="sales-title">
+        <div class="sales-block">
+          <div class="panel-head">
+            <div>
+              <h2 id="sales-title">实时销售额</h2>
+              <p class="panel-subtitle">当前更新周期的成交额样本</p>
             </div>
-        </header>
-        
-        <main id="dashboard" class="dashboard">
-            <div class="card sales-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="section-kicker">GMV</span>
-                        <h2>实时销售额</h2>
-                    </div>
-                    <span class="metric-badge">Live</span>
-                </div>
-                <div class="flip-number" aria-label="实时销售额">{{ formatNumber(totalSales) }}</div>
-                <div class="card-subtitle">
-                    <span class="indicator online" v-if="totalSales > 0"></span>
-                    {{ totalSales > 0 ? '数据实时' : '等待数据' }}
-                </div>
+            <span class="status-chip" :class="statusTone">
+              <span class="status-dot" aria-hidden="true"></span>
+              {{ statusLabel }}
+            </span>
+          </div>
+
+          <div v-if="loading && !hasSales" class="amount-line" aria-hidden="true">
+            <span class="skeleton skeleton-amount"></span>
+          </div>
+          <div v-else-if="hasSales" class="amount-line" role="img" :aria-label="'实时销售额 ' + formattedTotalSales">
+            <span class="currency">{{ currencyParts.symbol }}</span>
+            <span class="amount-int">{{ currencyParts.integer }}</span>
+            <span class="currency-decimal">.{{ currencyParts.fraction }}</span>
+          </div>
+          <div v-else class="amount-empty">等待数据</div>
+
+          <div class="hero-footer">
+            <span>人民币</span>
+            <span class="meta-separator" aria-hidden="true"></span>
+            <span>每 30 秒自动同步</span>
+            <span class="meta-separator" aria-hidden="true"></span>
+            <span>数据由本地模拟服务生成</span>
+          </div>
+        </div>
+
+        <div class="metric-rail" role="group" aria-label="关键指标摘要">
+          <article class="metric-row">
+            <div class="metric-label-line">
+              <span class="metric-dot is-orange" aria-hidden="true"></span>
+              <span class="metric-label">销售峰值时段</span>
             </div>
-            
-            <div class="card category-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="section-kicker">Category</span>
-                        <h2>品类销售占比</h2>
-                    </div>
-                    <span class="metric-badge">Share</span>
-                </div>
-                <div id="categoryChart" class="chart"></div>
-                <div class="card-subtitle">
-                    <span class="indicator" :class="dataStatus.hasData?.categories ? 'online' : 'offline'"></span>
-                    {{ dataStatus.hasData?.categories ? '京东实时数据' : '等待数据加载' }}
-                </div>
+            <div class="metric-reading"><strong>{{ peakHourLabel }}</strong></div>
+            <p class="metric-note" :title="peakSalesLabel">{{ peakSalesLabel }}</p>
+          </article>
+          <article class="metric-row">
+            <div class="metric-label-line">
+              <span class="metric-dot" aria-hidden="true"></span>
+              <span class="metric-label">榜首商品销量</span>
             </div>
-            
-            <div class="card trend-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="section-kicker">Trend</span>
-                        <h2>24小时销售趋势</h2>
-                    </div>
-                    <span class="metric-badge">24H</span>
-                </div>
-                <div id="trendChart" class="chart"></div>
-                <div class="card-subtitle">
-                    <span class="indicator online"></span>
-                    基于购物高峰期算法
-                </div>
+            <div class="metric-reading">
+              <strong>{{ topProductSalesLabel }}</strong>
+              <span v-if="topProduct" class="metric-unit">件</span>
             </div>
-            
-            <div class="card top10-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="section-kicker">Ranking</span>
-                        <h2>热销商品TOP10</h2>
-                    </div>
-                    <span class="metric-badge">Top 10</span>
-                </div>
-                <div id="top10Chart" class="chart"></div>
-                <div class="card-subtitle">
-                    <span class="indicator" :class="dataStatus.hasData?.products ? 'online' : 'offline'"></span>
-                    {{ dataStatus.hasData?.products ? '京东热销商品' : '等待数据加载' }}
-                </div>
+            <p class="metric-note" :title="topProductNote">{{ topProductNote }}</p>
+          </article>
+          <article class="metric-row">
+            <div class="metric-label-line">
+              <span class="metric-dot is-gold" aria-hidden="true"></span>
+              <span class="metric-label">覆盖省级地区</span>
             </div>
-            
-            <div class="card map-card">
-                <div class="card-heading">
-                    <div>
-                        <span class="section-kicker">Geo</span>
-                        <h2>用户地域分布</h2>
-                    </div>
-                    <span class="metric-badge">China</span>
-                </div>
-                <div id="mapChart" class="chart"></div>
-                <div class="card-subtitle">
-                    <span class="indicator online"></span>
-                    基于京东配送范围实时数据
-                </div>
+            <div class="metric-reading">
+              <strong>{{ coveredRegionLabel }}</strong>
+              <span v-if="hasMapData" class="metric-unit">个</span>
             </div>
-        </main>
-        
-        <footer class="footer">
-            <div class="footer-info">
-                <p>数据来源: 京东商城实时抓取 | 更新频率: 每10分钟 | 技术栈: Vue3 + ECharts + Puppeteer</p>
+            <p class="metric-note">省级地域样本</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="analytics-section" aria-labelledby="analytics-title">
+        <div class="section-heading">
+          <h2 id="analytics-title">业务分析</h2>
+          <p>从趋势、品类到商品与地域，定位当前周期的销售重点。</p>
+        </div>
+
+        <div class="analytics-grid">
+          <article class="panel trend-panel">
+            <header class="panel-head">
+              <div>
+                <h3>24 小时销售趋势</h3>
+                <p class="panel-subtitle">各小时销售额 · 单位人民币</p>
+              </div>
+              <div class="header-stat">
+                <span>峰值时段</span>
+                <strong>{{ peakHourLabel }}</strong>
+              </div>
+            </header>
+            <div class="chart-frame">
+              <div id="trendChart" class="chart chart-trend" role="img" aria-label="24 小时销售趋势折线图"></div>
+              <div v-if="loading && !hasTrend" class="chart-state" role="status">
+                <span class="skeleton skeleton-line" aria-hidden="true"></span>
+                <span>正在加载趋势数据</span>
+              </div>
+              <div v-else-if="!hasTrend" class="chart-state">
+                <strong>暂无趋势数据</strong>
+                <span>数据服务恢复后可重新加载</span>
+              </div>
             </div>
-        </footer>
-    </div>
-    <script src="./js/main.js?v=20260615-mapfix"></script>
+            <details class="data-disclosure">
+              <summary>
+                <svg class="disclosure-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+                查看 24 小时数据表
+              </summary>
+              <div class="table-scroll" role="region" aria-label="24 小时销售数据表" tabindex="0">
+                <table>
+                  <thead><tr><th scope="col">时段</th><th scope="col" class="number">销售额（元）</th></tr></thead>
+                  <tbody>
+                    <tr v-for="item in trendData" :key="item.hour">
+                      <td>{{ item.label }}</td><td class="number">{{ formatWholeNumber(item.value) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </article>
+
+          <article class="panel category-panel">
+            <header class="panel-head">
+              <div>
+                <h3>品类销售占比</h3>
+                <p class="panel-subtitle">点击图例可隐藏或显示对应品类</p>
+              </div>
+            </header>
+            <div class="composition-layout">
+              <div class="donut-shell">
+                <div id="categoryChart" class="chart chart-donut" role="img" aria-label="品类销售占比环形图"></div>
+                <div class="donut-center" aria-hidden="true">
+                  <span>{{ donutCenterLabel }}</span>
+                  <strong>{{ donutCenterValue }}</strong>
+                </div>
+                <div v-if="loading && !hasCategories" class="chart-state" role="status">
+                  <span class="skeleton skeleton-donut" aria-hidden="true"></span>
+                </div>
+                <div v-else-if="!hasCategories" class="chart-state">
+                  <strong>暂无品类数据</strong>
+                </div>
+              </div>
+              <div v-if="hasCategories" class="category-legend" role="group" aria-label="品类图例筛选">
+                <button
+                  v-for="(item, index) in categoryData"
+                  :key="item.name"
+                  type="button"
+                  class="legend-item"
+                  :class="{ 'is-muted': isCategoryHidden(item.name), 'is-active': focusedCategoryIndex === index }"
+                  :aria-pressed="!isCategoryHidden(item.name)"
+                  :aria-label="(isCategoryHidden(item.name) ? '显示 ' : '隐藏 ') + item.name + ' ' + formatPercent(item.value)"
+                  @click="toggleCategory(item.name)"
+                  @mouseenter="setCategoryFocus(index)"
+                  @mouseleave="setCategoryFocus(null)"
+                  @focus="setCategoryFocus(index)"
+                  @blur="setCategoryFocus(null)"
+                >
+                  <span class="legend-swatch" :style="{ backgroundColor: categoryColor(index) }" aria-hidden="true"></span>
+                  <span class="legend-name">{{ item.name }}</span>
+                  <span class="legend-value">{{ formatPercent(item.value) }}</span>
+                </button>
+              </div>
+            </div>
+            <details class="data-disclosure">
+              <summary>
+                <svg class="disclosure-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+                查看品类数据表
+              </summary>
+              <div class="table-scroll" role="region" aria-label="品类销售占比数据表" tabindex="0">
+                <table>
+                  <thead><tr><th scope="col">品类</th><th scope="col" class="number">占比</th></tr></thead>
+                  <tbody>
+                    <tr v-for="item in categoryData" :key="item.name">
+                      <td>{{ item.name }}</td><td class="number">{{ formatPercent(item.value) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </article>
+
+          <article class="panel ranking-panel">
+            <header class="panel-head">
+              <div>
+                <h3>热销商品 TOP 10</h3>
+                <p class="panel-subtitle">按销量降序排列 · 单位件</p>
+              </div>
+              <div class="header-stat">
+                <span>榜首销量</span>
+                <strong>{{ topProductSalesLabel }}</strong>
+              </div>
+            </header>
+            <div class="chart-frame">
+              <div id="top10Chart" class="chart chart-ranking" role="img" aria-label="热销商品销量前十横向条形图"></div>
+              <div v-if="loading && !hasProducts" class="chart-state" role="status">
+                <span class="skeleton skeleton-line" aria-hidden="true"></span>
+                <span>正在加载商品排行</span>
+              </div>
+              <div v-else-if="!hasProducts" class="chart-state">
+                <strong>暂无商品排行</strong>
+                <span>数据服务恢复后可重新加载</span>
+              </div>
+            </div>
+            <details class="data-disclosure">
+              <summary>
+                <svg class="disclosure-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+                查看 TOP 10 数据表
+              </summary>
+              <div class="table-scroll" role="region" aria-label="热销商品 TOP 10 数据表" tabindex="0">
+                <table>
+                  <thead><tr><th scope="col">排名</th><th scope="col">商品</th><th scope="col" class="number">销量（件）</th></tr></thead>
+                  <tbody>
+                    <tr v-for="(item, index) in rankedProducts" :key="item.name">
+                      <td>{{ index + 1 }}</td><td>{{ item.name }}</td><td class="number">{{ formatWholeNumber(item.value) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </article>
+
+          <article class="panel map-panel">
+            <header class="panel-head">
+              <div>
+                <h3>用户地域分布</h3>
+                <p class="panel-subtitle">省级用户样本 · 单位人</p>
+              </div>
+              <div class="header-stat">
+                <span>覆盖地区</span>
+                <strong>{{ hasMapData ? coveredRegionLabel + ' 个' : '—' }}</strong>
+              </div>
+            </header>
+            <div class="chart-frame">
+              <div id="mapChart" class="chart chart-map" role="img" aria-label="中国省级用户分布热力地图"></div>
+              <div v-if="loading && !hasMapData" class="chart-state" role="status">
+                <span class="skeleton skeleton-line" aria-hidden="true"></span>
+                <span>正在加载地域分布</span>
+              </div>
+              <div v-else-if="!hasMapData" class="chart-state">
+                <strong>暂无地域数据</strong>
+                <span>数据服务恢复后可重新加载</span>
+              </div>
+            </div>
+            <div v-if="hasMapData" class="region-leaders">
+              <span class="leader-caption">用户数前三</span>
+              <ol class="region-list" aria-label="用户数前三地区">
+                <li v-for="(region, index) in topRegions" :key="region.name">
+                  <span class="rank-index" aria-hidden="true">{{ index + 1 }}</span>
+                  <span class="sr-only">第 {{ index + 1 }} 名</span>
+                  <span class="region-name">{{ region.name }}</span>
+                  <strong>{{ formatWholeNumber(region.value) }}</strong>
+                </li>
+              </ol>
+            </div>
+            <details class="data-disclosure">
+              <summary>
+                <svg class="disclosure-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+                查看地域分布数据表
+              </summary>
+              <div class="table-scroll" role="region" aria-label="用户地域分布数据表" tabindex="0">
+                <table>
+                  <thead><tr><th scope="col">省级地区</th><th scope="col" class="number">用户数（人）</th></tr></thead>
+                  <tbody>
+                    <tr v-for="item in mapData" :key="item.name">
+                      <td>{{ item.name }}</td><td class="number">{{ formatWholeNumber(item.value) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </article>
+        </div>
+
+        <div class="methodology-strip">
+          <details class="methodology-disclosure">
+            <summary>
+              <svg class="disclosure-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"></path></svg>
+              <span>数据口径与来源说明</span>
+              <span class="methodology-hint">用于核对摘要、图表和数据表</span>
+            </summary>
+            <div class="methodology-grid">
+              <div class="methodology-item">
+                <h3>实时销售额</h3>
+                <p>本地服务按当前时段、星期与随机波动生成的成交额样本，单位为人民币；每次手动刷新重新生成。</p>
+              </div>
+              <div class="methodology-item">
+                <h3>峰值与榜首</h3>
+                <p>峰值时段取 24 小时样本中销售额最高的小时；榜首商品取 TOP 10 中销量降序的第一名。</p>
+              </div>
+              <div class="methodology-item">
+                <h3>地域覆盖</h3>
+                <p>统计本次返回且用户样本值大于 0 的省级记录；地图颜色越暖表示样本值越高。</p>
+              </div>
+              <div class="methodology-item">
+                <h3>数据边界</h3>
+                <p>摘要、四张图表与明细表来自同一次取数。页面使用演示样本，不代表京东实时经营数据。</p>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <p><strong>演示声明</strong>页面数据由本地服务按购物时段规律生成，用于界面演示，不代表京东实时经营数据。</p>
+        <p class="footer-tech">Vue 3 · ECharts 5 · 页面每 30 秒同步</p>
+      </div>
+    </footer>
+    <p class="sr-only" role="status" aria-live="polite">{{ announcement }}</p>
+  </div>
+
+  <noscript>
+    <p class="noscript-message">此数据驾驶舱需要启用 JavaScript 才能加载图表与数据。</p>
+  </noscript>
+  <script type="module" src="./js/main.js?v=20261225"></script>
 </body>
-</html> 
+</html>
