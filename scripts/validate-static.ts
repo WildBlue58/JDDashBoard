@@ -24,6 +24,11 @@ for (const relativePath of ['server/dist/server.js', 'server/dist/jdDataService.
 const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(root, 'css/style.css'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'src/js/main.ts'), 'utf8');
+const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8')) as {
+  buildCommand?: string;
+  outputDirectory?: string;
+  rewrites?: Array<{ source?: string; destination?: string }>;
+};
 
 const localReferences = [...html.matchAll(/(?:href|src)="(\.\/[^"?#]+)(?:\?[^"]*)?"/g)]
   .map((match) => match[1]);
@@ -55,5 +60,11 @@ assert(css.includes('::selection'), 'text selection styling is missing');
 assert(css.includes(':focus-visible'), 'keyboard focus styling is missing');
 assert(!/overflow-x:\s*(hidden|clip)/.test(css), 'page overflow must not be masked globally');
 assert(!/\bTODO\b|\bFIXME\b/.test(js + css + html), 'unfinished edit markers found');
+assert.equal(vercelConfig.buildCommand, 'npm run build', 'Vercel must run the full production build');
+assert.equal(vercelConfig.outputDirectory, 'dist', 'Vercel must serve the built dist directory');
+assert(
+  Boolean(vercelConfig.rewrites?.some((rewrite) => rewrite.source === '/api/:route*' && rewrite.destination?.startsWith('/api/index?'))),
+  'Vercel must route /api requests to the typed function'
+);
 
-console.log('production build validated: client, server and legacy public assets verified');
+console.log('production build validated: client, server, Vercel API route and legacy public assets verified');

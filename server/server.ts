@@ -1,7 +1,7 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import cron from 'node-cron';
-import JDDataService = require('./jdDataService');
+import JDDataService from './jdDataService';
 
 interface RandomCategories { name: string; percentage: number }
 interface RandomTrendPoint { hour: number; sales: number }
@@ -216,4 +216,4 @@ app.listen(port, async () => {
     console.log('趋势数据更新：每小时');
     console.log('手动刷新接口：POST /api/refresh');
     console.log('========================================');
-}); 
+});

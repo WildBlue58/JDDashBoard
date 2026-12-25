@@ -261,4 +261,4 @@ class JDDataService {
     }
 }
 
-export = JDDataService; 
+export default JDDataService;

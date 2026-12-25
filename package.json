@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "JDDashBoard 电商数据驾驶舱与可验证数据服务",
   "scripts": {
-    "type-check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.public.json --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "type-check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.server.json --noEmit && tsc -p tsconfig.api.json --noEmit && tsc -p tsconfig.public.json --noEmit && tsc -p tsconfig.tools.json --noEmit",
+    "type-check:api": "tsc -p tsconfig.api.json --noEmit",
     "build:tools": "tsc -p tsconfig.tools.json",
     "build:client": "tsc -p tsconfig.json",
     "build:server": "tsc -p tsconfig.server.json",

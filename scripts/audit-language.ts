@@ -36,6 +36,7 @@ inspect(root, '');
 assert.deepEqual(unexpectedJavaScript, [], 'JavaScript or JSX application sources remain: ' + unexpectedJavaScript.join(', '));
 assert(typescriptSources.includes('src/js/main.ts'), 'typed browser application source is missing');
 assert(typescriptSources.includes('server/server.ts'), 'typed Express entry is missing');
+assert(typescriptSources.includes('api/index.ts'), 'typed Vercel function entry is missing');
 assert(typescriptSources.includes('public/js/main.ts'), 'legacy prototype source was not migrated');
 assert(typescriptSources.includes('scripts/validate-static.ts'), 'typed build gate is missing');
 console.log('language audit passed: ' + typescriptSources.length + ' TypeScript source files, 0 JavaScript/JSX application sources');

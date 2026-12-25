@@ -102,3 +102,6 @@ temp/
 /build-tools/
 /server/dist/
 /public/js/main.js
+
+# Vercel CLI metadata
+.vercel/
